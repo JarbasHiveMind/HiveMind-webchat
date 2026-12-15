@@ -60,7 +60,7 @@ two suites together cover both halves of the hybrid.
 
 | Workflow | Covers |
 |---|---|
-| `build_tests.yml` | Build + clean-install across Python 3.10–3.13 (`install_extras: e2e`), plus the smoke tests |
+| `build_tests.yml` | Build + clean-install across Python 3.11–3.13 (`install_extras: e2e`), plus the smoke tests |
 | `e2e_tests.yml` | The Python e2e suite (`tests/e2e/`) against a real loopback hub, single Python |
 | `js_e2e_tests.yml` | The Node JS e2e (`npm test`) against a real loopback hub |
 | `coverage.yml` | Coverage of `hivemind_webchat` |
