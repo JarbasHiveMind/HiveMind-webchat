@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Python 3.10+
+- Python 3.11+
 - A running [hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) hub
   on the network, with an access key/password issued for this client.
 - A browser (any modern browser with Web Crypto, i.e. served over `http://localhost`

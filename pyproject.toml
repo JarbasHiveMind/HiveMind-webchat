@@ -8,7 +8,7 @@ description = "Web-chat client for HiveMind — serves a browser chat UI that ta
 readme = "README.md"
 authors = [{ name = "jarbasAI", email = "jarbasai@mailfence.com" }]
 license = { text = "Apache-2.0" }
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dynamic = ["version"]
 dependencies = [
     "tornado",
