@@ -1,71 +1,59 @@
 # Configuration
+<!-- agent-hint
+covers: the command options, the connection form and the launcher options
+source: hivemind_webchat/__main__.py, hivemind_webchat/templates/index.html, all_in_one/launch.py
+generated: no
+verify: hivemind-webchat --help | grep -q WEBCHAT_HOST && python all_in_one/launch.py --help | grep -q -- --self-signed
+see: deployment.md
+-->
 
-WebChat has very little to configure: the Python backend takes two flags (the
-HTTP port and the bind address), and the HiveMind connection details are
-entered in the browser.
+The command has two options. All connection settings are in the page.
 
-## CLI flags — `hivemind-webchat`
+## The command
 
-```
-usage: hivemind-webchat [-h] [--port PORT] [--host HOST]
-
-Start HiveMind WebChat
-
-options:
-  -h, --help   show this help message and exit
-  --port PORT  HTTP port to serve the webchat on (default 9090)
-  --host HOST  address to bind the HTTP server to (default 127.0.0.1; use
-               0.0.0.0 to serve on all interfaces)
+```bash
+hivemind-webchat --port 8080
 ```
 
-`--port` is the **web server's HTTP port** (where the browser loads the page),
-not the hub's HiveMind port.
+| Option | Default | Description |
+| :--- | :--- | :--- |
+| `--port` | `9090` | The port of the page. It has no relation to the port of hivemind-core |
+| `--host` | `$WEBCHAT_HOST`, or `127.0.0.1` when it is not set | The address to listen on. `0.0.0.0` lets other computers open the page, but read [Deployment](deployment.md) first |
 
-`--host` is the address the HTTP server binds to. The default `127.0.0.1`
-serves the page to this machine only. To serve other machines, put a reverse
-proxy in front (see [Deployment](deployment.md)) or use `--host 0.0.0.0`.
+## The connection form
 
-## Browser connection form
+**IP**, **Port**, **Access Key** and **Password** are necessary. The page does not save them, so
+you enter them again after a reload.
 
-The connection to the hub is configured in the browser, not on the server. The
-page presents:
+The section **Protocol v3 (Noise)** has two optional fields:
 
-| Field | Meaning |
-|-------|---------|
-| Host / IP | the hub's address (e.g. `127.0.0.1`) |
-| Port | the hub's HiveMind port (default `5678`) |
-| Access Key | the key from `hivemind-core add-client` |
-| Password | the shared password for that client |
+| Field | Use |
+| :--- | :--- |
+| **Provisioned PSK** | A key of 64 hex characters that replaces the password. `hivemind-core derive-psk` prints it |
+| **Server key pin** | The public key of the server, 64 hex characters. The page then refuses a server with another key |
 
-The password drives the HiveMind Protocol V1 handshake (PBKDF2-HMAC-SHA256 → an
-AES-GCM session key), so all traffic after the handshake is encrypted end to end
-between the browser and the hub.
+[Handshake and keys](https://github.com/JarbasHiveMind/HiveMind-js/blob/dev/docs/handshake.md) in
+HiveMind-js explains both.
 
-## Optional headless bridge
+For a server with TLS, write the scheme in the **IP** field, for example
+`wss://assistant.example.org`.
 
-The Python package also ships `hivemind_webchat.bridge.WebchatBridge`, a
-server-side `hivemind-bus-client` client for headless relay / testing — it
-connects to a hub, forwards utterances, and logs `speak` replies without a
-browser. The bundled `all_in_one/launch.py` exposes it:
+## The launcher
 
-```
-usage: launch.py [--webchat-port PORT] [--webchat-host HOST] [--access-key KEY] [--host HOST]
-                 [--port PORT] [--password PASSWORD] [--self-signed]
+`all_in_one/launch.py` in the repository serves the page and can also start a
+[Python bridge](architecture.md#the-python-bridge). The Docker image uses it.
 
-  --webchat-port  port to serve the webchat UI (default 9090)
-  --webchat-host  address to bind the webchat UI to (default $WEBCHAT_HOST
-                  or 127.0.0.1; the Docker image sets WEBCHAT_HOST=0.0.0.0)
-  --access-key    HiveMind access key for the optional headless bridge
-  --host          HiveMind hub host (default ws://127.0.0.1)
-  --port          HiveMind hub port (default 5678)
-  --password      HiveMind password
-  --self-signed   accept self-signed ssl certificates
-```
+| Option | Default | Description |
+| :--- | :--- | :--- |
+| `--webchat-port` | `9090` | The port of the page |
+| `--webchat-host` | `$WEBCHAT_HOST`, or `127.0.0.1` | The address to listen on |
+| `--access-key` | none | Starts the bridge with this access key |
+| `--host` | `ws://127.0.0.1` | The address of hivemind-core for the bridge, with its scheme |
+| `--port` | `5678` | The port of hivemind-core for the bridge |
+| `--password` | none | The password for the bridge |
+| `--self-signed` | off | Accepts a self-signed certificate |
 
-Without `--access-key`, `launch.py` only serves the UI (the browser connects to
-the hub directly). With it, it also starts a headless bridge to the hub. The
-bridge is the code path exercised by the Python end-to-end suite (see
-[Testing](testing.md)).
+The last five options change nothing on the page.
 
 ---
-[← Getting started](getting-started.md) · [Home](index.md) · [Architecture →](architecture.md)
+[← Getting started](getting-started.md) · [Home](index.md) · [Deployment →](deployment.md)

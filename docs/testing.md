@@ -1,74 +1,65 @@
 # Testing
+<!-- agent-hint
+covers: the Python and JavaScript tests, what they need, and the dependencies of the package
+source: tests/, package.json, pyproject.toml, .github/workflows/
+generated: no
+verify: for f in $(grep -o 'tests/[A-Za-z0-9_./-]*\.\(mjs\|py\)' docs/testing.md | sort -u); do test -f "$f" || exit 1; done
+see: index.md
+-->
 
-WebChat is a Python + JavaScript hybrid, so it has **two** test suites, one for
-each half. There is a single Python test directory (`tests/`, with the e2e suite
-under `tests/e2e/`). There are no `importorskip` / `skipif` guards. The full
-HiveMind 2.x stack is a hard `[e2e]` dependency.
+The package has Python tests for the server and the bridge, and Node.js tests for the page.
 
 ## Python tests
 
 ```bash
-uv pip install -e ".[e2e]"
-pytest tests/
+uv venv
+uv pip install --prerelease=allow -e ".[e2e]"
+.venv/bin/python -m pytest tests
 ```
 
-- `tests/test_smoke.py`: import, version, Tornado server construction without
-  binding a socket, and bridge construction with a mocked client (no connect).
-- `tests/e2e/`: the real end-to-end suite below.
+| File | What it tests |
+| :--- | :--- |
+| `tests/e2e/test_webchat_hivemind_e2e.py` | The bridge against a real hivemind-core on a local port, with an answer that comes back |
+| `tests/test_smoke.py` | Import, version and construction, without a network |
+| `tests/test_server_bind.py` | The address and port options |
+| `tests/test_identity_app_name.py` | The name of the bridge identity |
+| `tests/test_frontend_js.py` | Runs the `app_*.test.mjs` files. Skipped without Node.js |
+| `tests/test_layout_render.py` | The layout in Chromium. Skipped without Playwright |
 
-### Python e2e: real backend over a real hub
+## JavaScript tests
 
-`tests/e2e/test_webchat_hivemind_e2e.py` boots a **real `hivemind-core` master
-in-process** (via the [hivescope](https://github.com/JarbasHiveMind/hivescope)
-loopback hub) and drives the webchat's **real** `WebchatBridge` over a **real
-`HiveMessageBusClient`** across a localhost WebSocket. Only the **browser /
-websocket frontend** is mocked. The browser does not run, so user input is
-injected by calling the bridge's `say()` (exactly what `app.js` does on the
-wire) and rendered `speak` replies are captured from `handle_speak` instead of
-being painted into the DOM.
-
-| Test | Path exercised |
-|---|---|
-| `test_chat_message_reaches_hub_as_utterance` | (mocked browser) text → real `WebchatBridge.say()` → real hub decrypts + injects `recognizer_loop:utterance` on the agent bus |
-| `test_bridge_constructs_with_real_handshake` | Real bridge builds a real `HiveMessageBusClient`, handshakes with the hub, binds its `speak` handler |
-| `test_speak_response_routed_back_to_webchat` | Hub agent `speak` routed to the peer → real `handle_speak` → rendered back to the (mocked) browser chat log |
-| `test_full_chat_roundtrip` | Full loop: message browser → bridge → hub, the hub answers with a `speak` routed back → bridge → browser |
-
-Everything between the backend and the hub (the bridge, encryption, the
-`HiveMessageBusClient`, the WebSocket transport, `hivemind-core`,
-agent bus, and reverse routing) is genuine production code.
-
-## JavaScript e2e: real browser client over a real hub
+You need Node.js, a copy of [HiveMind-js](https://github.com/JarbasHiveMind/HiveMind-js) and the
+Python environment from the section above:
 
 ```bash
-npm install   # ws (the only dev-dependency)
-npm test      # node tests/e2e.mjs
+npm install
+export HIVEMIND_JS_PATH=/path/to/HiveMind-js/static/js/hivemind.js
+PYTHON=.venv/bin/python npm test
 ```
 
-`tests/e2e.mjs` loads the **exact** HiveMind-js V1 client the page ships (sibling
-checkout if present, else fetched from the same CDN URL used in production),
-polyfills `globalThis.WebSocket` with `ws`, spawns a real loopback
-`hivemind-core` hub (`tests/hub_fixture.py` via hivescope), runs the full V1
-handshake (PBKDF2 + AES-GCM), sends an encrypted utterance, and asserts the hub
-decrypts and injects it. This needs a Python interpreter with the `[e2e]` stack
-on `PATH` (`PYTHON=...` overrides it).
+| File | What it tests |
+| :--- | :--- |
+| `tests/page_noise_provider_order.test.mjs` | The page sets the cryptography libraries before it loads the client |
+| `tests/v3_negotiation.test.mjs` | The choice of the encryption suite and the PSK |
+| `tests/e2e.mjs` | The client against a real hivemind-core, which must receive one message |
+| `tests/app_connection.test.mjs`, `tests/app_escaping.test.mjs`, `tests/app_accessibility.test.mjs` | The page script. `npm test` does not run them, the Python tests do |
 
-This is the **browser-side** round-trip the Python suite intentionally mocks: the
-two suites together cover both halves of the hybrid.
+`npm run test:v3` runs the first two and needs no Python. When `tests/e2e.mjs` ends with
+`hub fixture timeout`, the Python program did not start in time. Check the `PYTHON` variable
+first.
 
-## CI
+## Dependencies
 
-| Workflow | Covers |
-|---|---|
-| `build_tests.yml` | Build + clean-install across Python 3.11–3.13 (`install_extras: e2e`), plus the smoke tests |
-| `e2e_tests.yml` | The Python e2e suite (`tests/e2e/`) against a real loopback hub, single Python |
-| `js_e2e_tests.yml` | The Node JS e2e (`npm test`) against a real loopback hub |
-| `coverage.yml` | Coverage of `hivemind_webchat` |
-| `lint.yml` | Ruff |
-| `license_tests.yml`, `pip_audit.yml`, `release_preview.yml`, `repo_health.yml` | License / vuln / release / health checks |
+| Package | Used for |
+| :--- | :--- |
+| `tornado` | The web server |
+| `hivemind-bus-client` | The Python bridge |
+| `ovos-utils` | The log of the bridge and the launcher |
 
-All Python CI uses the shared `OpenVoiceOS/gh-automations` reusable workflows
-`@dev`.
+`pyproject.toml` has the versions. The minimum version of `hivemind-bus-client` is a pre-release,
+because the bridge needs protocol v3. The `e2e` extra adds
+[hivescope](https://github.com/JarbasHiveMind/hivescope) and hivemind-core for the tests.
+`package.json` has test tools only: the page loads its libraries from public servers.
 
 ---
-[← Dependencies](dependencies.md) · [Home](index.md) · [Troubleshooting →](troubleshooting.md)
+[← Troubleshooting](troubleshooting.md) · [Home](index.md)

@@ -1,60 +1,56 @@
 # Troubleshooting
+<!-- agent-hint
+covers: each message of the page, its cause and its fix
+source: hivemind_webchat/static/js/app.js
+generated: no
+verify: for t in 'Could not connect to HiveMind: ' 'Hivemind connection lost...' 'Message not sent: ' 'the hub did not answer'; do grep -qF "$t" hivemind_webchat/static/js/app.js || exit 1; done
+see: testing.md
+-->
 
-## The browser cannot reach the page
+Find the text that you see in the chat, and do the fix below it.
 
-- Confirm the server is running: `hivemind-webchat --port 9090` prints
-  `Starting WebChat: <ip>:9090`.
-- `--port` is the **HTTP** port, not the hub port. Open `http://localhost:9090`.
+## The browser does not load the page
 
-## "Web Crypto is unavailable" / handshake never starts in the browser
+Check that `hivemind-webchat` runs, and open the address that it printed. From another computer,
+read [Deployment](deployment.md).
 
-Browsers only expose `window.crypto.subtle` on **secure contexts**:
-`http://localhost`, `http://127.0.0.1`, or any `https://` origin. If you serve
-the page on a LAN IP over plain HTTP, the V1 handshake cannot run — put the
-server behind TLS (see [Deployment](deployment.md)).
+When the page loads and **Connect to HiveMind** does nothing, the browser could not load a script.
+Look for failed requests in its console (F12).
 
-## Connect form spins / "disconnected during handshake"
+## `Could not connect to HiveMind: ...`
 
-- Check **Host** and **Port** point at the hub's **HiveMind** port (default
-  `5678`), not the webchat HTTP port.
-- Check the **Access Key** and **Password** match a client registered on the hub
-  (`hivemind-core add-client`). A wrong password fails the PBKDF2 handshake.
-- Confirm the hub is listening: `hivemind-core listen --port 5678`.
+| The text ends with | Cause and fix |
+| :--- | :--- |
+| `invalid api key` | The access key is wrong, or the client was deleted. Compare it with `hivemind-core list-clients` |
+| `wrong PSK/password or tampered negotiation` | The password or the PSK is wrong |
+| `connection refused before handshake completed` | The browser did not reach the server. Check the address and the port. Use the port of hivemind-core, not 9090 |
+| `the hub did not answer` | The server accepted the connection and sent nothing for 15 seconds. Check the port |
+| `Cannot read properties of undefined (reading 'digest')` | The page is on plain `http://` and not on `localhost`. See [Why TLS is necessary](deployment.md#why-tls-is-necessary) |
 
-## Nothing comes back after I send a message
+## `Hivemind connection lost...` directly after the greeting
 
-The hub must have a skills/agent (`ovos-core`) attached and the client's
-`allowed_types` must permit `recognizer_loop:utterance`. WebChat only sends the
-utterance and renders `speak` replies; the answer is produced by the agent
-behind the hub.
-
-## Python e2e fails to resolve dependencies
-
-Install the `[e2e]` extra — it carries the pre-release floors for the whole
-HiveMind 2.x stack:
-
-```bash
-uv pip install -e ".[e2e]"
-```
-
-Do **not** pass `--pre`; the min-version pins are enough (see
-[Dependencies](dependencies.md)). A bare install that pulls the stable
-`hivemind-core` 4.0.0 line will hit a `ResolutionImpossible` against the
-prerelease bus-client.
-
-## JS e2e: "hub fixture timeout" or import errors
-
-`npm test` spawns `tests/hub_fixture.py`, which needs a Python interpreter with
-the `[e2e]` stack (`hivescope`, `hivemind-core`). Point it at the right
-interpreter:
+hivemind-core has another key for this access key, because you used it in another browser or
+cleared the site data. The server log has `contradicts the pinned key`. Create a client for this
+browser, or forget the old key:
 
 ```bash
-PYTHON=/path/to/venv/bin/python npm test
+hivemind-core reset-noise-pin NODE_ID
 ```
 
-If the HiveMind-js client cannot be found, the test fetches it from the CDN. Set
-`HIVEMIND_JS_PATH` to use a local checkout or `HIVEMIND_JS_URL` to override the
-CDN URL.
+`hivemind-core list-clients` shows the node ID.
+
+## `Message not sent: ...`
+
+The page is not connected. Select the button at the top and submit the form again. The page does
+not connect again by itself.
+
+## No answer arrives
+
+1. Read the log of hivemind-core. `policy denied 'recognizer_loop:utterance'` means that the
+   client may not send text. Allow it with
+   `hivemind-core allow-msg recognizer_loop:utterance NODE_ID`.
+2. When the log has no such line, check that the assistant runs and that it is connected to
+   hivemind-core.
 
 ---
-[← Testing](testing.md) · [Home](index.md)
+[← How it works](architecture.md) · [Home](index.md) · [Testing →](testing.md)
