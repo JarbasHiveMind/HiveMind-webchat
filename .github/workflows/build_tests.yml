@@ -9,7 +9,7 @@ jobs:
   build:
     uses: OpenVoiceOS/gh-automations/.github/workflows/build-tests.yml@dev
     with:
-      python_versions: '["3.10", "3.11", "3.12", "3.13"]'
+      python_versions: '["3.11", "3.12", "3.13"]'
       # Build + clean-install verification across all supported Pythons, plus
       # every test in tests/ less tests/e2e. Dep version policy lives in
       # pyproject.toml; the bus-client 2.x stack and its pre-release floors
