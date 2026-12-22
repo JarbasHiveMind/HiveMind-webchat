@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.4a2](https://github.com/JarbasHiveMind/HiveMind-webchat/tree/1.0.4a2) (2026-12-22)
+
+[Full Changelog](https://github.com/JarbasHiveMind/HiveMind-webchat/compare/1.0.4a1...1.0.4a2)
+
+**Merged pull requests:**
+
+- chore: require Python 3.11 or later [\#66](https://github.com/JarbasHiveMind/HiveMind-webchat/pull/66) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.4a1](https://github.com/JarbasHiveMind/HiveMind-webchat/tree/1.0.4a1) (2026-11-27)
 
 [Full Changelog](https://github.com/JarbasHiveMind/HiveMind-webchat/compare/1.0.3a3...1.0.4a1)
