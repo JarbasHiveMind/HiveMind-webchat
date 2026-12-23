@@ -11,8 +11,8 @@ Find the text that you see in the chat, and do the fix below it.
 
 ## The browser does not load the page
 
-Check that `hivemind-webchat` runs, and open the address that it printed. From another computer,
-read [Deployment](deployment.md).
+Check that `hivemind-webchat` runs. On the same computer, open `http://localhost:9090`, or use the
+port that you set with `--port`. From another computer, read [Deployment](deployment.md).
 
 When the page loads and **Connect to HiveMind** does nothing, the browser could not load a script.
 Look for failed requests in its console (F12).
@@ -30,7 +30,7 @@ Look for failed requests in its console (F12).
 
 ## `Error connecting to HiveMind: ...`
 
-The page could not start the connection. Check that **IP** and **Port** have values. A
+The page could not start the connection. Check that **IP** has a value and that **Port** is a number. A
 **Provisioned PSK** has exactly 64 hex characters.
 
 ## `HiveMind error: ...`
