@@ -35,14 +35,16 @@ The section **Protocol v3 (Noise)** has two optional fields:
 The server prints a PSK with this command:
 
 ```bash
-hivemind-core derive-psk --password PASSWORD --node-id SERVER_NODE_ID
+hivemind-core derive-psk --password PASSWORD --node-id "SERVER_NODE_ID"
 ```
 
 `PASSWORD` is the password of the client. `SERVER_NODE_ID` is the node id of the server. It is
 not the Node ID that `add-client` prints.
 
 The node id is the `public_key` value in the identity file of the server,
-`~/.config/hivemind/hivemind-core/_identity.json` by default.
+`~/.config/hivemind/hivemind-core/_identity.json` by default. The value is a PEM text of several
+lines, and the file shows each line break as `\n`. Give the text to `--node-id` as one quoted
+argument with real line breaks.
 
 [Protocol v3](https://github.com/JarbasHiveMind/HiveMind-js/blob/dev/readme.md#protocol-v3-noise-handshake)
 in HiveMind-js explains both fields.

@@ -70,8 +70,8 @@ Use one access key for each browser. The browser makes its own key pair, and hiv
 the public key of the first connection.
 
 The browser stores the private key for one combination of page address, **IP**, **Port** and
-**Access Key**. When one of these changes, the browser makes another key pair, and hivemind-core
-refuses it.
+**Access Key**. When the page address, the **IP** or the **Port** changes, the browser makes
+another key pair for the same access key, and hivemind-core refuses it.
 [Troubleshooting](troubleshooting.md#hivemind-connection-lost-directly-after-the-greeting) has the
 fix.
 
