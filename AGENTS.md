@@ -10,7 +10,8 @@ Python client without a browser.
 | Path | Content |
 | :--- | :--- |
 | `hivemind_webchat/__main__.py` | The `hivemind-webchat` command |
-| `hivemind_webchat/webchat.py` | The Tornado server |
+| `hivemind_webchat/__init__.py` | The Tornado server, `WebChat` |
+| `hivemind_webchat/webchat.py` | Starts the server and waits |
 | `hivemind_webchat/templates/index.html` | The page and the libraries that it loads |
 | `hivemind_webchat/static/js/app.js` | The form and the chat |
 | `hivemind_webchat/bridge.py` | The Python bridge |

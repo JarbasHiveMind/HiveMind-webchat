@@ -1,7 +1,7 @@
 # Deployment
 <!-- agent-hint
 covers: how to serve the page to other computers, with TLS or with Docker
-source: hivemind_webchat/webchat.py, all_in_one/Dockerfile, all_in_one/launch.py
+source: hivemind_webchat/__init__.py, all_in_one/Dockerfile, all_in_one/launch.py
 generated: no
 verify: grep -q "WEBCHAT_HOST=0.0.0.0" all_in_one/Dockerfile && grep -q "EXPOSE 9090" all_in_one/Dockerfile
 see: architecture.md

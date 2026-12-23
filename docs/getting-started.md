@@ -1,7 +1,7 @@
 # Getting started
 <!-- agent-hint
 covers: from a running hivemind-core to a first message in the page
-source: hivemind_webchat/webchat.py, hivemind_webchat/static/js/app.js
+source: hivemind_webchat/__init__.py, hivemind_webchat/static/js/app.js
 generated: no
 verify: grep -q "Welcome to the HiveMind Webchat client!" hivemind_webchat/static/js/app.js
 see: configuration.md

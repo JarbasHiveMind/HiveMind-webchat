@@ -21,7 +21,7 @@ flowchart LR
 
 | Part | Does |
 | :--- | :--- |
-| `hivemind_webchat/webchat.py` | A Tornado web server. `/` gives the page, and `/static` gives its files |
+| `hivemind_webchat/__init__.py` | `WebChat`, a Tornado web server. `/` gives the page, and `/static` gives its files |
 | `hivemind_webchat/templates/index.html` | The page. It loads [HiveMind-js](https://github.com/JarbasHiveMind/HiveMind-js) and two cryptography libraries from jsDelivr, jQuery from Google and Bootstrap from BootstrapCDN |
 | `hivemind_webchat/static/js/app.js` | The form, the chat and the messages |
 | `hivemind_webchat/bridge.py` | The optional Python client |
