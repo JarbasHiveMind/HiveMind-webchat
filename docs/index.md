@@ -14,10 +14,13 @@ HiveMind WebChat is a chat page for your HiveMind assistant.
 ## Quickstart
 
 ```bash
+pip install --pre -U hivemind-core                                          # on the server
 hivemind-core add-client --name webchat --allow recognizer_loop:utterance   # on the server
 pip install --pre hivemind-webchat                                          # on your computer
 hivemind-webchat
 ```
+
+The server must run with an agent behind it, which answers the questions.
 
 Open `http://localhost:9090`, select **Connect to HiveMind** and enter the access key and the
 password.
@@ -39,6 +42,6 @@ password.
 | :--- | :--- | :--- |
 | **HiveMind WebChat** | Text in a browser | Text |
 | [HiveMind-cli](https://github.com/JarbasHiveMind/HiveMind-cli) | Text in a terminal | Text |
-| [hivemind-webspeech](https://github.com/JarbasHiveMind/hivemind-webspeech) | Microphone in a browser | Text |
+| [hivemind-webspeech](https://github.com/JarbasHiveMind/hivemind-webspeech) | Microphone in a browser | Text, or speech that the browser makes |
 | [hivemind-mic-satellite](https://github.com/JarbasHiveMind/hivemind-mic-satellite) | Microphone | Speech |
 | [HiveMind-voice-sat](https://github.com/JarbasHiveMind/HiveMind-voice-sat) | Microphone, with local speech recognition | Speech |

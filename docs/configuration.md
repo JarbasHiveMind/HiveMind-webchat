@@ -22,18 +22,30 @@ hivemind-webchat --port 8080
 
 ## The connection form
 
-**IP**, **Port**, **Access Key** and **Password** are necessary. The page does not save them, so
-you enter them again after a reload.
+**IP**, **Port** and **Access Key** are necessary. You also need a **Password**, or a provisioned
+PSK. The page does not save these values, so you enter them again after a reload.
 
 The section **Protocol v3 (Noise)** has two optional fields:
 
 | Field | Use |
 | :--- | :--- |
-| **Provisioned PSK** | A key of 64 hex characters that replaces the password. `hivemind-core derive-psk` prints it |
-| **Server key pin** | The public key of the server, 64 hex characters. The page then refuses a server with another key |
+| **Provisioned PSK** | A key of 64 hex characters that replaces the password |
+| **Server key pin** | The static Noise public key of the server, 64 hex characters. The page then refuses a server with another key |
 
-[Handshake and keys](https://github.com/JarbasHiveMind/HiveMind-js/blob/dev/docs/handshake.md) in
-HiveMind-js explains both.
+The server prints a PSK with this command:
+
+```bash
+hivemind-core derive-psk --password PASSWORD --node-id SERVER_NODE_ID
+```
+
+`PASSWORD` is the password of the client. `SERVER_NODE_ID` is the node id of the server. It is
+not the Node ID that `add-client` prints.
+
+The node id is the `public_key` value in the identity file of the server,
+`~/.config/hivemind/hivemind-core/_identity.json` by default.
+
+[Protocol v3](https://github.com/JarbasHiveMind/HiveMind-js/blob/dev/readme.md#protocol-v3-noise-handshake)
+in HiveMind-js explains both fields.
 
 For a server with TLS, write the scheme in the **IP** field, for example
 `wss://assistant.example.org`.

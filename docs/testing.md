@@ -13,7 +13,7 @@ The package has Python tests for the server and the bridge, and Node.js tests fo
 
 ```bash
 uv venv
-uv pip install --prerelease=allow -e ".[e2e]"
+uv pip install --python .venv/bin/python --prerelease=allow -e ".[e2e]"
 .venv/bin/python -m pytest tests
 ```
 
@@ -25,17 +25,23 @@ uv pip install --prerelease=allow -e ".[e2e]"
 | `tests/test_identity_app_name.py` | The name of the bridge identity |
 | `tests/test_frontend_js.py` | Runs the `app_*.test.mjs` files. Skipped without Node.js |
 | `tests/test_layout_render.py` | The layout in Chromium. Skipped without Playwright |
+| `tests/test_dead_code.py` | The package has no unused assets, and `app.css` loads nothing from another host |
 
 ## JavaScript tests
 
-You need Node.js, a copy of [HiveMind-js](https://github.com/JarbasHiveMind/HiveMind-js) and the
-Python environment from the section above:
+You need Node.js and the Python environment from the section above:
 
 ```bash
 npm install
-export HIVEMIND_JS_PATH=/path/to/HiveMind-js/static/js/hivemind.js
+npm run fetch-client
 PYTHON=.venv/bin/python npm test
 ```
+
+`npm run fetch-client` downloads the [HiveMind-js](https://github.com/JarbasHiveMind/HiveMind-js)
+client into `tests/vendor/`. To test another copy, set `HIVEMIND_JS_PATH` to its `hivemind.js`.
+That copy must be able to load the `@noble` packages, so run `npm install` in its repository too.
+Without `HIVEMIND_JS_PATH`, two of the tests prefer a `HiveMind-js` folder next to this
+repository.
 
 | File | What it tests |
 | :--- | :--- |
@@ -44,9 +50,8 @@ PYTHON=.venv/bin/python npm test
 | `tests/e2e.mjs` | The client against a real hivemind-core, which must receive one message |
 | `tests/app_connection.test.mjs`, `tests/app_escaping.test.mjs`, `tests/app_accessibility.test.mjs` | The page script. `npm test` does not run them, the Python tests do |
 
-`npm run test:v3` runs the first two and needs no Python. When `tests/e2e.mjs` ends with
-`hub fixture timeout`, the Python program did not start in time. Check the `PYTHON` variable
-first.
+`npm run test:v3` runs the first two and needs no Python. When `tests/e2e.mjs` ends with a
+fixture timeout, the Python program did not start in time. Check the `PYTHON` variable first.
 
 ## Dependencies
 

@@ -26,8 +26,15 @@ pip install --pre hivemind-webchat
 
 ## Quickstart
 
-You need a running [hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core). On that
-machine, create a client that may send text:
+You need a running [hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) with an agent
+behind it, which answers the questions. The page needs protocol v3, and the stable hivemind-core
+4.0.0 is too old. Install a prerelease on the server:
+
+```bash
+pip install --pre -U hivemind-core
+```
+
+On the server, create a client that may send text:
 
 ```bash
 hivemind-core add-client --name webchat --allow recognizer_loop:utterance

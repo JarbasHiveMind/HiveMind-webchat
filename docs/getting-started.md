@@ -11,8 +11,13 @@ Do these steps to send a first message to your assistant.
 
 ## Before you start
 
-- [hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) runs with an assistant behind
-  it, and you can use its command line.
+- [hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) runs with an agent behind it,
+  which answers the questions. With no agent, a question gets no answer.
+  [Install and run a server](https://github.com/JarbasHiveMind/HiveMind-core/blob/dev/docs/install-and-run.md)
+  has the steps.
+- The server is a hivemind-core prerelease. The page needs protocol v3, and the stable release
+  4.0.0 is too old: `pip install --pre -U hivemind-core`.
+- You can use the command line of the server.
 - Your computer has Python 3.11 or later, a browser and internet access. The page loads its
   libraries from public servers.
 
@@ -61,8 +66,12 @@ Welcome to the HiveMind Webchat client!
 
 Type "what time is it" and press Enter. The answer of the assistant appears below your message.
 
-Use one access key for each browser. hivemind-core keeps the public key of the first browser that
-connects, and refuses the same access key from another one.
+Use one access key for each browser. The browser makes its own key pair, and hivemind-core keeps
+the public key of the first connection.
+
+The browser stores the private key for one combination of page address, **IP**, **Port** and
+**Access Key**. When one of these changes, the browser makes another key pair, and hivemind-core
+refuses it.
 [Troubleshooting](troubleshooting.md#hivemind-connection-lost-directly-after-the-greeting) has the
 fix.
 

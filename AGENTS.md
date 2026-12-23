@@ -21,22 +21,22 @@ Python client without a browser.
 ## Setup and tests
 
 ```bash
-uv venv && uv pip install --prerelease=allow -e ".[e2e]"
+uv venv && uv pip install --python .venv/bin/python --prerelease=allow -e ".[e2e]"
 .venv/bin/python -m pytest tests
-npm install
-HIVEMIND_JS_PATH=/path/to/HiveMind-js/static/js/hivemind.js PYTHON=.venv/bin/python npm test
+npm install && npm run fetch-client
+PYTHON=.venv/bin/python npm test
 ```
 
 ## Rules of this code
 
 - The web server never connects to hivemind-core. Only the browser page and `WebchatBridge` do.
-- The page speaks protocol v3 only. Never set the `legacyHub` option of HiveMind-js.
+- The page speaks protocol v3 only. Never turn on the legacy handshake of HiveMind-js.
 - Set `globalThis.HiveMindNoble` before `hivemind.js` loads.
   `tests/page_noise_provider_order.test.mjs` checks this.
 - Text from the user and from the server is untrusted. Write it with `.text()`, never as HTML.
-- Show each connection failure in the chat. Never connect again by itself after a refusal.
+- The page shows each connection failure in the chat, and never connects again by itself.
 - The browser and hivemind-core can be on different machines. Never assume a shared file system.
-- Never put an access key or a password in source, tests or documentation.
+- Never put a real access key or password in source, tests or documentation.
 
 ## Rules for changes
 

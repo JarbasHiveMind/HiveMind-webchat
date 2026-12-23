@@ -14,16 +14,25 @@ TLS for hivemind-core.
 
 Browsers have two rules:
 
-- They hide the encryption functions from a page on plain `http://`, except on `localhost`. The
-  handshake then fails.
+- They hide the encryption functions from a page on plain `http://`, except on `localhost` and
+  `127.0.0.1`. The handshake then fails.
 - They do not let an `https://` page open a plain `ws://` connection to another machine.
 
 | The page is on | hivemind-core is at | Result |
 | :--- | :--- | :--- |
-| `http://localhost` | `ws://` anywhere | Works |
+| `http://localhost` or `http://127.0.0.1` | `ws://` anywhere | Works |
 | `https://` | `wss://` with a valid certificate | Works |
 | `https://` | `ws://` on another machine | The browser blocks the connection |
 | `http://` on another machine | Any | The handshake fails |
+
+## TLS on the server
+
+Set `ssl` to `true` under `network_protocol.hivemind-websocket-plugin` in the `server.json` of
+hivemind-core. `cert_dir` and `cert_name` select the certificate and the key. Use a certificate
+that the browser trusts. When the key file does not exist, hivemind-core makes a self-signed
+certificate, which a browser does not trust by default.
+
+Restart the server, and write `wss://` in the **IP** field of the page.
 
 ## Put the page behind a proxy
 

@@ -22,28 +22,27 @@ flowchart LR
 | Part | Does |
 | :--- | :--- |
 | `hivemind_webchat/webchat.py` | A Tornado web server. `/` gives the page, and `/static` gives its files |
-| `hivemind_webchat/templates/index.html` | The page. It loads [HiveMind-js](https://github.com/JarbasHiveMind/HiveMind-js) and two cryptography libraries from jsDelivr |
+| `hivemind_webchat/templates/index.html` | The page. It loads [HiveMind-js](https://github.com/JarbasHiveMind/HiveMind-js) and two cryptography libraries from jsDelivr, jQuery from Google and Bootstrap from BootstrapCDN |
 | `hivemind_webchat/static/js/app.js` | The form, the chat and the messages |
 | `hivemind_webchat/bridge.py` | The optional Python client |
 
-The page loads HiveMind-js from its `dev` branch, so each visit can run another version
-([issue 69](https://github.com/JarbasHiveMind/HiveMind-webchat/issues/69)).
+The page loads HiveMind-js from its `dev` branch, so the client version can change while this
+package stays the same ([issue 69](https://github.com/JarbasHiveMind/HiveMind-webchat/issues/69)).
 
 ## A message
 
-1. You type text. The page sends it as a `recognizer_loop:utterance` message in English
-   (`en-us`).
-2. hivemind-core checks that the client may send this type, and gives it to the assistant.
-3. The assistant answers with a speech message. The page shows its text and plays no sound.
+1. You type text. The page sends it as a `recognizer_loop:utterance` message. The message names
+   no language.
+2. hivemind-core checks that the client may send this type, and gives it to the agent.
+3. The agent answers with a speech message. The page shows its text and plays no sound.
 
 ## Protocol features
 
 | Feature | The page | The Python bridge |
 | :--- | :--- | :--- |
-| Protocol version | 3 only | 3 only |
-| Handshake | Noise `XXpsk2`. `KKpsk0` when you enter a server key | Noise `XXpsk2`, then `KKpsk0` |
+| Protocol version | 3 only | 3. With an older server it uses the legacy handshake |
+| Handshake | Noise `XXpsk2`. `KKpsk0` when you enter a server key and the server has the key of this browser | Noise `XXpsk2`, then `KKpsk0` |
 | Encryption | ChaCha20-Poly1305 or AES-256-GCM | ChaCha20-Poly1305 or AES-256-GCM |
-| Binary messages | No | No |
 | Messages above 65518 bytes | No. The connection ends | Yes |
 | Connects again after a lost connection | No. Submit the form again | Yes |
 
@@ -62,17 +61,22 @@ bridge.say("hello")
 time.sleep(5)
 ```
 
-The constructor returns when the connection is ready. The bridge writes each answer to the log:
+The constructor returns when the connection is ready. It raises `ConnectionRefusedError` when the
+server refuses the access key. It waits without a time limit when the server does not answer, or
+when the password is wrong.
 
-```text
-... hivemind_webchat.bridge:handle_speak:57 - INFO - HiveMind: You said: hello
-```
+The bridge writes each answer to the log as `HiveMind: <answer>`. To use the answer in your
+program, make a subclass and override `handle_speak(message)`. The text is in
+`message.data["utterance"]`.
 
-To use the answer in your program, make a subclass and override `handle_speak(message)`. The text
-is in `message.data["utterance"]`. The `lang` argument sets the language of your text and defaults
-to `en-us`.
+The `lang` argument sets the language of your text and defaults to `en-us`.
 
-The bridge does not connect to the page. It needs its own access key.
+The bridge does not connect to the page. It needs its own access key, and the permission to send
+`recognizer_loop:utterance`.
+
+The bridge keeps its identity in `~/.config/hivemind/webchat/`. When that folder has no identity
+file and `~/.config/hivemind/_identity.json` exists, it uses the shared
+file.
 
 ---
 [← Deployment](deployment.md) · [Home](index.md) · [Troubleshooting →](troubleshooting.md)
