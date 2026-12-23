@@ -16,7 +16,7 @@ HiveMind WebChat is a chat page for your HiveMind assistant.
 ```bash
 pip install --pre -U hivemind-core                                          # on the server
 hivemind-core add-client --name webchat --allow recognizer_loop:utterance   # on the server
-pip install --pre hivemind-webchat                                          # on your computer
+pip install --pre -U hivemind-webchat                                       # on your computer
 hivemind-webchat
 ```
 

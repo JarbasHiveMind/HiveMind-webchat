@@ -21,7 +21,7 @@ hivemind-core over an encrypted connection.
 You need Python 3.11 or later.
 
 ```bash
-pip install --pre hivemind-webchat
+pip install --pre -U hivemind-webchat
 ```
 
 ## Quickstart

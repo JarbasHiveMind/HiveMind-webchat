@@ -43,7 +43,7 @@ package stays the same ([issue 69](https://github.com/JarbasHiveMind/HiveMind-we
 | Protocol version | 3 only | 3. With an older server it uses the legacy handshake |
 | Handshake | Noise `XXpsk2`. `KKpsk0` when you enter a server key and the server has the key of this browser | Noise `XXpsk2`, then `KKpsk0` |
 | Encryption | ChaCha20-Poly1305 or AES-256-GCM | ChaCha20-Poly1305 or AES-256-GCM |
-| Messages above 65518 bytes | No. The connection ends | Yes |
+| Messages above 65000 bytes from hivemind-core | No. The connection ends | Yes |
 | Connects again after a lost connection | No. Submit the form again | Yes |
 
 The page refuses a server that is older than protocol v3.
@@ -62,8 +62,9 @@ time.sleep(5)
 ```
 
 The constructor returns when the connection is ready. It raises `ConnectionRefusedError` when the
-server refuses the access key. It waits without a time limit when the server does not answer, or
-when the password is wrong.
+server refuses the access key. With a wrong password it tries again, and it raises
+`ConnectionRefusedError` when hivemind-core blocks the access key after repeated failed
+handshakes. It waits without a time limit when the server does not answer.
 
 The bridge writes each answer to the log as `HiveMind: <answer>`. To use the answer in your
 program, make a subclass and override `handle_speak(message)`. The text is in

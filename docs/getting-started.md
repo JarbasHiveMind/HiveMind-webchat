@@ -37,7 +37,7 @@ did not allow, so do not leave out `--allow`.
 On your computer:
 
 ```bash
-pip install --pre hivemind-webchat
+pip install --pre -U hivemind-webchat
 hivemind-webchat
 ```
 
