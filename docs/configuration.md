@@ -30,7 +30,7 @@ The section **Protocol v3 (Noise)** has two optional fields:
 | Field | Use |
 | :--- | :--- |
 | **Provisioned PSK** | A key of 64 hex characters that replaces the password |
-| **Server key pin** | The static Noise public key of the server, 64 hex characters. The page then refuses a server with another key |
+| **Server key pin** | The static Noise public key of the server, 64 lowercase hex characters. The page then refuses a server with another key |
 
 The server prints a PSK with this command:
 
