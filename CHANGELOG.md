@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.4a3](https://github.com/JarbasHiveMind/HiveMind-webchat/tree/1.0.4a3) (2026-12-24)
+
+[Full Changelog](https://github.com/JarbasHiveMind/HiveMind-webchat/compare/1.0.4a2...1.0.4a3)
+
+**Merged pull requests:**
+
+- docs: README, docs index, navigation and agent hints [\#70](https://github.com/JarbasHiveMind/HiveMind-webchat/pull/70) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.4a2](https://github.com/JarbasHiveMind/HiveMind-webchat/tree/1.0.4a2) (2026-12-22)
 
 [Full Changelog](https://github.com/JarbasHiveMind/HiveMind-webchat/compare/1.0.4a1...1.0.4a2)
