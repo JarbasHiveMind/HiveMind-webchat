@@ -29,7 +29,9 @@ Browsers have two rules:
 
 Set `ssl` to `true` under `network_protocol.hivemind-websocket-plugin` in the `server.json` of
 hivemind-core. `cert_dir` and `cert_name` select the certificate and the key. Use a certificate
-that the browser trusts. When neither file exists, hivemind-core makes a self-signed certificate,
+that the browser trusts.
+
+When neither file exists, hivemind-core makes a self-signed certificate,
 which a browser does not trust by default. When only one of the two files exists, the server does
 not start its WebSocket listener, and the log names the missing file.
 
