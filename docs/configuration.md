@@ -46,7 +46,7 @@ The node id is the `public_key` value in the identity file of the server,
 lines, and the file shows each line break as `\n`. Give the text to `--node-id` as one quoted
 argument with real line breaks.
 
-[Protocol v3](https://github.com/JarbasHiveMind/HiveMind-js/blob/dev/readme.md#protocol-v3-noise-handshake)
+[Handshake and keys](https://github.com/JarbasHiveMind/HiveMind-js/blob/dev/docs/handshake.md)
 in HiveMind-js explains both fields.
 
 For a server with TLS, write the scheme in the **IP** field, for example
