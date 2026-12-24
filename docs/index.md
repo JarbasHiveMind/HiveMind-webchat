@@ -22,8 +22,8 @@ hivemind-webchat
 
 The server must run with an agent behind it, which answers the questions.
 
-Open `http://localhost:9090`, select **Connect to HiveMind** and enter the access key and the
-password.
+Open `http://localhost:9090` and select **Connect to HiveMind**. Enter the address of hivemind-core,
+the port `5678`, the access key and the password.
 
 ## Pages
 
