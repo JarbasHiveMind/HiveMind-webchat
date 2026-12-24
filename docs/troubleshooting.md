@@ -24,7 +24,7 @@ Look for failed requests in its console (F12).
 | `invalid api key` | The access key is wrong, or the client was deleted. Compare it with `hivemind-core list-clients` |
 | `wrong PSK/password or tampered negotiation` | The password or the PSK is wrong |
 | `too many failed handshakes` | hivemind-core blocks an access key after repeated failed handshakes. Correct the password, wait one minute and submit the form again |
-| `connection refused before handshake completed` | The browser did not reach the server, or the server is too old for protocol v3. Check the address and the port. Use the port of hivemind-core, not 9090 |
+| `connection refused before handshake completed` | The browser did not reach the server, or it does not trust the certificate of a `wss://` server. Other causes are an empty **Password** with no **Provisioned PSK**, and a server that is too old for protocol v3. Check the address, the port and the password. Use the port of hivemind-core, not 9090. For `wss://`, see [TLS on the server](deployment.md#tls-on-the-server) |
 | `did not answer` | The handshake did not finish in 15 seconds. Check the address, the port and the firewall of the server |
 | `handshake failed:` with `digest` | The page is on plain `http://` and not on `localhost` or `127.0.0.1`. See [Why TLS is necessary](deployment.md#why-tls-is-necessary) |
 

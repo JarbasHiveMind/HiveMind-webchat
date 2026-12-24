@@ -38,10 +38,11 @@ PYTHON=.venv/bin/python npm test
 ```
 
 `npm run fetch-client` downloads the [HiveMind-js](https://github.com/JarbasHiveMind/HiveMind-js)
-client into `tests/vendor/`. To test another copy, set `HIVEMIND_JS_PATH` to its `hivemind.js`.
-That copy must be able to load the `@noble` packages, so run `npm install` in its repository too.
-Without `HIVEMIND_JS_PATH`, two of the tests prefer a `HiveMind-js` folder next to this
-repository.
+client into `tests/vendor/`.
+
+To test another copy, set `HIVEMIND_JS_PATH` to the absolute path of its `hivemind.js`. That copy
+must be able to load the `@noble` packages, so run `npm install` in its repository too. Without
+`HIVEMIND_JS_PATH`, two of the tests prefer a `HiveMind-js` folder next to this repository.
 
 | File | What it tests |
 | :--- | :--- |
