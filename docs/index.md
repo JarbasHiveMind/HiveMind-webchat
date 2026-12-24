@@ -1,61 +1,47 @@
-# HiveMind WebChat Documentation
+# HiveMind WebChat documentation
+<!-- agent-hint
+covers: the reading order of the documentation and the shortest working setup
+source: docs/
+generated: no
+verify: for f in getting-started configuration deployment architecture troubleshooting testing; do test -f docs/$f.md || exit 1; done
+see: getting-started.md
+-->
 
-**HiveMind WebChat** is a browser-based text terminal for
-[HiveMind](https://github.com/JarbasHiveMind/HiveMind-core). It is a hybrid of
-two pieces:
+HiveMind WebChat is a chat page for your HiveMind assistant.
 
-- a small **Python backend** (Tornado) that serves a static chat page, and
-- a **JavaScript frontend** that runs in the browser and connects to a
-  HiveMind hub directly via the [HiveMind-js](https://github.com/JarbasHiveMind/HiveMind-js)
-  V1 client (PBKDF2-HMAC-SHA256 handshake + AES-GCM encryption, native Web
-  Crypto).
+![A chat in the page: the user asks what time it is and the answer appears below](img/chat.png)
 
-You type a message in the browser, it is sent to the hub as a
-`recognizer_loop:utterance`, and spoken replies are rendered back in the chat
-log. The Python package also ships an **optional headless bridge**
-(`WebchatBridge`, built on `hivemind-bus-client`) for server-side relay and
-testing without a browser.
+## Quickstart
 
-```
-browser (this page + HiveMind-js)  ──websocket──►  hivemind-core hub  ──►  OVOS / agent
-                                                          ▲
-optional headless WebchatBridge (Python) ──HiveMessageBusClient──┘
+```bash
+pip install --pre -U hivemind-core                                          # on the server
+hivemind-core add-client --name webchat --allow recognizer_loop:utterance   # on the server
+pip install --pre -U hivemind-webchat                                       # on your computer
+hivemind-webchat
 ```
 
----
+The server must run with an agent behind it, which answers the questions.
 
-## Satellite spectrum: where does WebChat sit?
-
-HiveMind is a mesh: satellite devices connect to a central
-[hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) hub over an
-authenticated, encrypted protocol. WebChat is a **text** front end. It has no
-audio and no local models.
-
-| Satellite | Input | Output | Best for |
-|---|---|---|---|
-| **HiveMind-webchat** (this repo) | text (browser) | text (browser) | Chat from any browser on the network |
-| [HiveMind-cli](https://github.com/JarbasHiveMind/HiveMind-cli) | text (keyboard/script) | text | Terminal / scripting |
-| [hivemind-mic-satellite](https://github.com/JarbasHiveMind/hivemind-mic-satellite) | mic (server STT) | speaker | Cheapest voice HW |
-| [HiveMind-voice-sat](https://github.com/JarbasHiveMind/HiveMind-voice-sat) | mic (local STT) | speaker | Full local voice stack |
-
----
+Open `http://localhost:9090` and select **Connect to HiveMind**. Enter the address of hivemind-core,
+the port `5678`, the access key and the password.
 
 ## Pages
 
-- [Getting started](getting-started.md): prerequisites, install, pairing, first run
-- [Configuration](configuration.md): CLI flags, connection form, the optional bridge
-- [Architecture](architecture.md): the Python backend, the JS frontend, the bridge, the protocol
-- [Deployment](deployment.md): reverse proxy / TLS, Docker, the gh-pages static demo
-- [Dependencies](dependencies.md): runtime + e2e deps and the bus-client 1.x line
-- [Testing](testing.md): the Python e2e + JS e2e suites, how the frontend is mocked, running both
-- [Troubleshooting](troubleshooting.md): common failure modes and fixes
+| Page | What it covers |
+| :--- | :--- |
+| [Getting started](getting-started.md) | Create the client, start the page, send a message |
+| [Configuration](configuration.md) | Command options, the connection form, the launcher |
+| [Deployment](deployment.md) | TLS, Docker and access from other computers |
+| [How it works](architecture.md) | The parts, the protocol features and the Python bridge |
+| [Troubleshooting](troubleshooting.md) | Messages of the page and their fixes |
+| [Testing](testing.md) | The Python and JavaScript tests, and the dependencies |
 
----
+## Which client to use
 
-## Quick links
-
-- [GitHub repository](https://github.com/JarbasHiveMind/HiveMind-webchat)
-- [PyPI package](https://pypi.org/project/hivemind-webchat/)
-- [Online demo](https://jarbashivemind.github.io/HiveMind-webchat)
-- [HiveMind-core](https://github.com/JarbasHiveMind/HiveMind-core)
-- [HiveMind-js](https://github.com/JarbasHiveMind/HiveMind-js) (the browser client)
+| Client | Input | Output |
+| :--- | :--- | :--- |
+| **HiveMind WebChat** | Text in a browser | Text |
+| [HiveMind-cli](https://github.com/JarbasHiveMind/HiveMind-cli) | Text in a terminal | Text |
+| [hivemind-webspeech](https://github.com/JarbasHiveMind/hivemind-webspeech) | Microphone in a browser | Text, or speech that the browser makes |
+| [hivemind-mic-satellite](https://github.com/JarbasHiveMind/hivemind-mic-satellite) | Microphone | Speech |
+| [HiveMind-voice-sat](https://github.com/JarbasHiveMind/HiveMind-voice-sat) | Microphone, with local speech recognition | Speech |

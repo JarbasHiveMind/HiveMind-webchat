@@ -1,60 +1,71 @@
 # Troubleshooting
+<!-- agent-hint
+covers: each message of the page, its cause and its fix
+source: hivemind_webchat/static/js/app.js
+generated: no
+verify: for t in 'Could not connect to HiveMind: ' 'Hivemind connection lost...' 'Message not sent: ' 'Error connecting to HiveMind: ' 'did not answer'; do grep -qF "$t" hivemind_webchat/static/js/app.js || exit 1; done
+see: testing.md
+-->
 
-## The browser cannot reach the page
+Find the text that you see in the chat, and do the fix below it.
 
-- Confirm the server is running: `hivemind-webchat --port 9090` prints
-  `Starting WebChat: <ip>:9090`.
-- `--port` is the **HTTP** port, not the hub port. Open `http://localhost:9090`.
+## The browser does not load the page
 
-## "Web Crypto is unavailable" / handshake never starts in the browser
+Check that `hivemind-webchat` runs. On the same computer, open `http://localhost:9090`, or use the
+port that you set with `--port`. From another computer, read [Deployment](deployment.md).
 
-Browsers only expose `window.crypto.subtle` on **secure contexts**:
-`http://localhost`, `http://127.0.0.1`, or any `https://` origin. If you serve
-the page on a LAN IP over plain HTTP, the V1 handshake cannot run — put the
-server behind TLS (see [Deployment](deployment.md)).
+When the page loads and **Connect to HiveMind** does nothing, the browser could not load a script.
+Look for failed requests in its console (F12).
 
-## Connect form spins / "disconnected during handshake"
+## `Could not connect to HiveMind: ...`
 
-- Check **Host** and **Port** point at the hub's **HiveMind** port (default
-  `5678`), not the webchat HTTP port.
-- Check the **Access Key** and **Password** match a client registered on the hub
-  (`hivemind-core add-client`). A wrong password fails the PBKDF2 handshake.
-- Confirm the hub is listening: `hivemind-core listen --port 5678`.
+| The text contains | Cause and fix |
+| :--- | :--- |
+| `invalid api key` | The access key is wrong, or the client was deleted. Compare it with `hivemind-core list-clients` |
+| `wrong PSK/password or tampered negotiation` | The password or the PSK is wrong |
+| `too many failed handshakes` | hivemind-core blocks an access key after repeated failed handshakes. Correct the password, wait one minute and submit the form again |
+| `connection refused before handshake completed` | The browser did not reach the server, or it does not trust the certificate of a `wss://` server. Other causes are an empty **Password** with no **Provisioned PSK**, and a server that is too old for protocol v3. Check the address, the port and the password. Use the port of hivemind-core, not 9090. For `wss://`, see [TLS on the server](deployment.md#tls-on-the-server) |
+| `did not answer` | The handshake did not finish in 15 seconds. Check the address, the port and the firewall of the server |
+| `handshake failed:` with `digest`, or `failed to initialize Noise handshake:` | The page is on plain `http://` and not on `localhost` or `127.0.0.1`. See [Why TLS is necessary](deployment.md#why-tls-is-necessary). Two other causes give the second text. A **Server key pin** that is not exactly 64 hexadecimal characters: correct the pin, or leave the field empty. An old browser without X25519 in its Web Crypto functions: update the browser |
+| `server Noise static key mismatch` | The key of the server is not the key in **Server key pin**. Correct the pin, in lowercase, or leave the field empty |
+| `handshake failure:` | The server refused the handshake. With a value in **Server key pin**, a wrong pin, password or PSK can give this text. Correct the value, or leave the pin empty |
 
-## Nothing comes back after I send a message
+## `Error connecting to HiveMind: ...`
 
-The hub must have a skills/agent (`ovos-core`) attached and the client's
-`allowed_types` must permit `recognizer_loop:utterance`. WebChat only sends the
-utterance and renders `speak` replies; the answer is produced by the agent
-behind the hub.
+The page could not start the connection. Check that **IP** has a value and that **Port** is a number. A
+**Provisioned PSK** has exactly 64 hex characters.
 
-## Python e2e fails to resolve dependencies
+## `HiveMind error: ...`
 
-Install the `[e2e]` extra — it carries the pre-release floors for the whole
-HiveMind 2.x stack:
+The client reports a problem outside a connection attempt. When the button shows
+**Connect to HiveMind**, submit the form again.
+
+## `Hivemind connection lost...` directly after the greeting
+
+hivemind-core has another key for this access key. You used the access key in another browser,
+cleared the site data, or changed the page address, **IP** or **Port**.
+
+The server log has `contradicts the pinned key`. Create a client for this browser, or forget the
+old key:
 
 ```bash
-uv pip install -e ".[e2e]"
+hivemind-core reset-noise-pin NODE_ID
 ```
 
-Do **not** pass `--pre`; the min-version pins are enough (see
-[Dependencies](dependencies.md)). A bare install that pulls the stable
-`hivemind-core` 4.0.0 line will hit a `ResolutionImpossible` against the
-prerelease bus-client.
+`hivemind-core list-clients` shows the node ID.
 
-## JS e2e: "hub fixture timeout" or import errors
+## `Message not sent: ...`
 
-`npm test` spawns `tests/hub_fixture.py`, which needs a Python interpreter with
-the `[e2e]` stack (`hivescope`, `hivemind-core`). Point it at the right
-interpreter:
+The page is not connected. Select the button at the top and submit the form again. The page does
+not connect again by itself.
 
-```bash
-PYTHON=/path/to/venv/bin/python npm test
-```
+## No answer arrives
 
-If the HiveMind-js client cannot be found, the test fetches it from the CDN. Set
-`HIVEMIND_JS_PATH` to use a local checkout or `HIVEMIND_JS_URL` to override the
-CDN URL.
+1. Read the log of hivemind-core. `policy denied 'recognizer_loop:utterance'` means that the
+   client may not send text. Allow it with
+   `hivemind-core allow-msg recognizer_loop:utterance NODE_ID`.
+2. When the log has no such line, check that the agent runs and that it is connected to
+   hivemind-core.
 
 ---
-[← Testing](testing.md) · [Home](index.md)
+[← How it works](architecture.md) · [Home](index.md) · [Testing →](testing.md)

@@ -1,67 +1,79 @@
 # Getting started
+<!-- agent-hint
+covers: from a running hivemind-core to a first message in the page
+source: hivemind_webchat/__init__.py, hivemind_webchat/static/js/app.js
+generated: no
+verify: grep -q "Welcome to the HiveMind Webchat client!" hivemind_webchat/static/js/app.js
+see: configuration.md
+-->
 
-## Prerequisites
+Do these steps to send a first message to your assistant.
 
-- Python 3.11+
-- A running [hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) hub
-  on the network, with an access key/password issued for this client.
-- A browser (any modern browser with Web Crypto, i.e. served over `http://localhost`
-  or `https://`).
+## Before you start
 
-The hub and the skills/agent (`ovos-core`) run as **separate services** — this
-package is only the webchat front end.
+- [hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) runs with an agent behind it,
+  which answers the questions. With no agent, a question gets no answer.
+  [Install and run a server](https://github.com/JarbasHiveMind/HiveMind-core/blob/dev/docs/install-and-run.md)
+  has the steps.
+- The server is a hivemind-core prerelease. The page needs protocol v3, and the stable release
+  4.0.0 is too old: `pip install --pre -U hivemind-core`.
+- You can use the command line of the server.
+- Your computer has Python 3.11 or later, a browser and internet access. The page loads its
+  libraries from public servers.
 
-## Install
+## 1. Create the client
 
-```bash
-pip install hivemind-webchat
-```
-
-From source:
-
-```bash
-git clone https://github.com/JarbasHiveMind/HiveMind-webchat
-cd HiveMind-webchat
-pip install .
-```
-
-## 1. Run a hub and issue an access key
-
-On the machine that hosts the assistant, install and run hivemind-core, then add
-a client for the webchat:
+On the server:
 
 ```bash
-hivemind-core add-client
-# note the printed access key and password
-hivemind-core listen --port 5678
+hivemind-core add-client --name webchat --allow recognizer_loop:utterance
 ```
 
-## 2. Start the WebChat server
+The command prints a node ID, an access key and a password. A client may send nothing that you
+did not allow, so do not leave out `--allow`.
+
+## 2. Start the page
+
+On your computer:
 
 ```bash
-hivemind-webchat --port 9090
+pip install --pre -U hivemind-webchat
+hivemind-webchat
 ```
 
-This serves the chat page at `http://localhost:9090`. The port here is the web
-server's HTTP port, **not** the hub port.
+```text
+Starting WebChat: 127.0.0.1:9090
+```
 
-## 3. Connect from the browser
+## 3. Connect
 
-Open `http://localhost:9090`, fill in the connection form, and click
-**Connect to HiveMind**:
+Open `http://localhost:9090` and select **Connect to HiveMind**.
 
 | Field | Value |
-|-------|-------|
-| Host / IP | the hub's address (e.g. `127.0.0.1`) |
-| Port | the hub's HiveMind port (default `5678`) |
-| Access Key | the key from `hivemind-core add-client` |
-| Password | the shared password for that client |
+| :--- | :--- |
+| **IP** | The address of hivemind-core, for example `127.0.0.1` |
+| **Port** | The port of hivemind-core, usually `5678`. Not the port of the page |
+| **Access Key** | From step 1 |
+| **Password** | From step 1 |
 
-Once the handshake completes, type a message. It is sent to the hub as a
-`recognizer_loop:utterance` and spoken replies appear in the chat log.
+Select **Submit**. The button changes to **Connected**, and the page greets you:
 
-See [Configuration](configuration.md) for the optional headless bridge and
-[Architecture](architecture.md) for how the pieces fit together.
+```text
+Welcome to the HiveMind Webchat client!
+```
+
+## 4. Send a message
+
+Type "what time is it" and press Enter. The answer of the assistant appears below your message.
+
+Use one access key for each browser. The browser makes its own key pair, and hivemind-core keeps
+the public key of the first connection.
+
+The browser stores the private key for one combination of page address, **IP**, **Port** and
+**Access Key**. When the page address, the **IP** or the **Port** changes, the browser makes
+another key pair for the same access key, and hivemind-core refuses it.
+[Troubleshooting](troubleshooting.md#hivemind-connection-lost-directly-after-the-greeting) has the
+fix.
 
 ---
 [Home](index.md) · [Configuration →](configuration.md)

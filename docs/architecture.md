@@ -1,80 +1,83 @@
-# Architecture
+# How it works
+<!-- agent-hint
+covers: the parts of the package, the protocol features of the page, and the Python bridge
+source: hivemind_webchat/__init__.py, hivemind_webchat/webchat.py, hivemind_webchat/bridge.py, hivemind_webchat/static/js/app.js
+generated: no
+verify: python -c "import inspect; from hivemind_webchat.bridge import WebchatBridge as B; assert list(inspect.signature(B).parameters) == ['access_key','host','port','password','self_signed','lang','bus','identity']"
+see: troubleshooting.md
+-->
 
-WebChat is a Python + JavaScript hybrid. The two halves have distinct jobs:
+The Python program only serves files. The connection to hivemind-core runs in your browser.
 
-```
-┌─────────────────────────── browser ───────────────────────────┐
-│  templates/index.html  +  static/js/app.js                     │
-│  loads HiveMind-js V1 client (from CDN)                        │
-│      JarbasHiveMind.connect(host, port, user, accessKey, pass) │
-└───────────────────────────────┬───────────────────────────────┘
-                                 │  encrypted WebSocket (V1)
-                                 ▼
-                        hivemind-core hub  ──►  OVOS / agent
-
-┌──────────────── Python package (this repo) ───────────────────┐
-│  hivemind_webchat.WebChat  — Tornado HTTPServer (serves the UI)│
-│  hivemind_webchat.bridge.WebchatBridge — optional headless      │
-│      HiveMessageBusClient relay to the hub (no browser)        │
-└────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    P[hivemind-webchat] -- HTML, scripts --> B[Browser page]
+    B -- encrypted WebSocket --> C[hivemind-core]
+    C --> A[Assistant]
+    R[Python bridge, optional] -- encrypted WebSocket --> C
 ```
 
-## The Python backend
+## The parts
 
-`hivemind_webchat.WebChat` is a `threading.Thread` wrapping a Tornado
-`HTTPServer`. It serves:
+| Part | Does |
+| :--- | :--- |
+| `hivemind_webchat/__init__.py` | `WebChat`, a Tornado web server. `/` gives the page, and `/static` gives its files |
+| `hivemind_webchat/templates/index.html` | The page. It loads [HiveMind-js](https://github.com/JarbasHiveMind/HiveMind-js) and two cryptography libraries from jsDelivr, jQuery from Google and Bootstrap from BootstrapCDN |
+| `hivemind_webchat/static/js/app.js` | The form, the chat and the messages |
+| `hivemind_webchat/bridge.py` | The optional Python client |
 
-- `templates/index.html` at `/` (the chat page), and
-- the chat assets (`app.js`, css, fonts, images) under `/static`.
+The page loads HiveMind-js from its `dev` branch, so the client version can change while this
+package stays the same ([issue 69](https://github.com/JarbasHiveMind/HiveMind-webchat/issues/69)).
 
-`hivemind-webchat --port N` (the `hivemind_webchat.__main__:main` entrypoint)
-starts this server and blocks. **The HTTP server itself never connects to the
-hub** — that is the browser's job.
+## A message
 
-## The JavaScript frontend
+1. You type text. The page sends it as a `recognizer_loop:utterance` message. The message names
+   no language.
+2. hivemind-core checks that the client may send this type, and gives it to the agent.
+3. The agent answers with a speech message. The page shows its text and plays no sound.
 
-`index.html` loads the HiveMind-js **V1** client from jsDelivr and `app.js`
-wires the connection form to
-`JarbasHiveMind.connect(host, port, user, accessKey, password)`. The browser:
+## Protocol features
 
-1. derives a session key from the password (PBKDF2-HMAC-SHA256),
-2. completes the V1 handshake with the hub,
-3. encrypts all subsequent traffic with AES-GCM (native Web Crypto — no
-   `asmcrypto.js` / `webcrypto-shim.js` polyfills),
-4. sends typed text as `recognizer_loop:utterance` and renders `speak` replies.
+| Feature | The page | The Python bridge |
+| :--- | :--- | :--- |
+| Protocol version | 3 only | 3. With an older server it uses the legacy handshake |
+| Handshake | Noise `XXpsk2`. `KKpsk0` when you enter a server key and the server has the key of this browser | Noise `XXpsk2`, then `KKpsk0` |
+| Encryption | ChaCha20-Poly1305 or AES-256-GCM | ChaCha20-Poly1305 or AES-256-GCM |
+| Messages above 65000 bytes from hivemind-core | No. The connection ends | Yes |
+| Connects again after a lost connection | No. Submit the form again | Yes |
 
-All HiveMind protocol work (handshake, encryption, routing) happens **in the
-browser inside HiveMind-js**.
+The page refuses a server that is older than protocol v3.
 
-## The optional headless bridge
+## The Python bridge
 
-`hivemind_webchat.bridge.WebchatBridge` is a `threading.Thread` built on
-`hivemind-bus-client`. It mirrors what the browser does, but in Python and
-without a browser:
+`WebchatBridge` sends text to the assistant from Python, without a browser:
 
-- `WebchatBridge(access_key=…, host=…, port=…, password=…)` builds a real
-  `HiveMessageBusClient`, connects, and completes the V1 handshake.
-- `bridge.say(text)` wraps a `recognizer_loop:utterance` `Message` in a
-  `HiveMessage(HiveMessageType.BUS)` and emits it to the hub.
-- `bridge.handle_speak(message)` is bound to the hub's `speak` and returns the
-  reply utterance (a browser would paint it into the chat log).
+```python
+import time
+from hivemind_webchat.bridge import WebchatBridge
 
-This is the relay used by the Python end-to-end suite (a real backend over a
-real `HiveMessageBusClient` against a real hub) and is opt-in via
-`all_in_one/launch.py --access-key`.
+bridge = WebchatBridge(access_key="ACCESS_KEY", host="ws://127.0.0.1", port=5678, password="PASSWORD")
+bridge.say("hello")
+time.sleep(5)
+```
 
-## Where the monolith went
+The constructor returns when the connection is ready. It raises `ConnectionRefusedError` when the
+server refuses the access key. With a wrong password it tries again, and it raises
+`ConnectionRefusedError` when hivemind-core blocks the access key after repeated failed
+handshakes. It waits without a time limit when the server does not answer.
 
-The pre-rename Mycroft-era code bundled a full core + message bus + the
-`jarbas_hive_mind` server in one process. In the modern ecosystem that
-monolith is split:
+The bridge writes each answer to the log as `HiveMind: <answer>`. To use the answer in your
+program, make a subclass and override `handle_speak(message)`. The text is in
+`message.data["utterance"]`.
 
-- the hub is **hivemind-core** (a separate service), and
-- the skills/agent is **ovos-core** (a separate service).
+The `lang` argument sets the language of your text and defaults to `en-us`.
 
-So WebChat keeps only the UI server + the thin client bridge and points users at
-the standalone hub. Running the `all_in_one` Docker image end to end therefore
-means standing up `hivemind-core` + `ovos-core` separately.
+The bridge does not connect to the page. It needs its own access key, and the permission to send
+`recognizer_loop:utterance`.
+
+The bridge keeps its identity in `~/.config/hivemind/webchat/`. When that folder has no identity
+file and `~/.config/hivemind/_identity.json` exists, it uses the shared
+file.
 
 ---
-[← Configuration](configuration.md) · [Home](index.md) · [Deployment →](deployment.md)
+[← Deployment](deployment.md) · [Home](index.md) · [Troubleshooting →](troubleshooting.md)
